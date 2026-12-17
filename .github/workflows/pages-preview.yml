@@ -1,0 +1,47 @@
+name: Publish fictional CRM demo
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'public/**'
+      - 'scripts/build-hosted-preview.mjs'
+      - '.github/workflows/pages-preview.yml'
+      - 'test/**'
+      - 'lib/**'
+      - 'server.mjs'
+      - 'package.json'
+permissions:
+  contents: read
+concurrency:
+  group: crm-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run CRM tests
+        run: npm test
+      - name: Build static fictional demo only
+        run: node scripts/build-hosted-preview.mjs "$RUNNER_TEMP/crm-pages"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/crm-pages
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish demo
+        id: deployment
+        uses: actions/deploy-pages@v4
