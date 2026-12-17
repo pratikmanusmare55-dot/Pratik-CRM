@@ -1,0 +1,32 @@
+# Security and deployment gate
+
+## Current state
+This is an **explicit fictional demo**, not a live CRM. Demo is loopback-only. Role selections and viewport restrictions illustrate the intended UX; they are not authentication, authorization or a trusted-device control. No submitted password is accepted, no external account is connected, and no records are persisted from the demo. The server defaults to a locked state and accepts no writes. The approved PDF's security badges and metrics are example content, not evidence of active controls.
+
+## Before enabling production
+- Select a managed identity provider with invite-only account enrollment, MFA/passkeys, verified email, account recovery and session revocation. Use secure HttpOnly SameSite cookies and CSRF protection where applicable; never expose service keys in client JavaScript.
+- Bind every server request to validated identity, active workspace membership, role, record assignment and device policy. Default deny; implement and review per-resource permissions and database RLS. Browser-side navigation is not a security boundary.
+- Owner: desktop + explicitly approved mobile. Partner/employee: enrolled, approved desktop only. A screen width, user-agent, or client-provided flag is insufficient. Use an identity/device trust solution that can attest managed device posture; refuse access until enrollment verifies. Provide explicit revocation and recovery.
+- Keep API credentials in host secret storage. Use scoped read/write connectors and narrowly scoped OAuth; never commit real secrets or client credentials to Git.
+- Enforce HTTPS at the actual deployment edge, HSTS once HTTPS is operational, strict CSP (remove inline-style allowance through refactoring), origin validation, per-account/IP request limits, and validated inputs; test authorization and object access on all endpoints.
+- Separate repository/code from business data. Store credentials in a proper secrets manager and records in the database; no client data in Git, frontend bundle, public hosting or logs.
+- Establish signed webhook verification, replay protection, idempotency, throttling, connector revocation and least-privilege OAuth. Website publishing requires owner approval and scoped publishing integration; it is not linked yet.
+- Backups, restore drills, encrypted database/storage, retention/deletion policy, protected audit trails, dependency scanning and an independent security review before real data is added.
+- Audit log events must be written server-side, protected from user edits; log neither passwords nor tokens.
+- Verify the new repo stays private; enable account MFA, least-privilege repo access and available branch protection. Private Git is a code access boundary, not app authentication.
+
+## Permission plan (subject to owner approval)
+Owner: all modules and permissions, including finance, security, integrations, team roles, and website publishing.
+Partner: assigned inquiry/client/project/task operations, calendar, team directory, restricted reports. No admin settings, credential management, financial totals, or role changes by default.
+Employee: assigned work and limited client/project details, own profile and task updates. No finance, team administration, website edits or integration secrets.
+Every record and foreign key must be scoped to the workspace. Employee/partner access to records must be server-filtered down to assignments. Demo rows are fictional and not an enforcement test.
+
+## Release checklist
+- [ ] Identity provider and MFA configured
+- [ ] Server authorization + workspace and assignment tests
+- [ ] Managed trusted-device checks tested including spoofed device input and revoked sessions
+- [ ] Database migration applied in a staging environment and policies audited
+- [ ] Server-side validation, CSRF/rate limits, secret storage, webhook checks
+- [ ] Hosting/TLS, backups and restore test
+- [ ] Browser layout/accessibility tests for all target viewport sizes
+- [ ] Independent security verification and owner sign-off

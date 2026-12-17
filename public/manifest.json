@@ -1,0 +1,218 @@
+[
+  {
+    "id": "AUTH-01",
+    "title": "Welcome back."
+  },
+  {
+    "id": "AUTH-02",
+    "title": "Forgot password?"
+  },
+  {
+    "id": "AUTH-03",
+    "title": "Reset your password"
+  },
+  {
+    "id": "AUTH-04",
+    "title": "Verify your identity"
+  },
+  {
+    "id": "AUTH-05",
+    "title": "Device access restricted"
+  },
+  {
+    "id": "DASH-01",
+    "title": "Good evening, Pratik!"
+  },
+  {
+    "id": "DASH-02",
+    "title": "Good evening, Sarah!"
+  },
+  {
+    "id": "DASH-03",
+    "title": "Good evening, Alex!"
+  },
+  {
+    "id": "INQ-01",
+    "title": "All Inquiries"
+  },
+  {
+    "id": "INQ-02",
+    "title": "Voltra Energy"
+  },
+  {
+    "id": "INQ-03",
+    "title": "Create / Edit Inquiry"
+  },
+  {
+    "id": "INQ-04",
+    "title": "Inquiry Pipeline"
+  },
+  {
+    "id": "CLT-01",
+    "title": "All Clients"
+  },
+  {
+    "id": "CLT-02",
+    "title": "Voltra Energy"
+  },
+  {
+    "id": "CLT-03",
+    "title": "Create / Edit Client"
+  },
+  {
+    "id": "PRJ-01",
+    "title": "All Projects"
+  },
+  {
+    "id": "PRJ-02",
+    "title": "Airtable CRM Setup"
+  },
+  {
+    "id": "PRJ-03",
+    "title": "Create / Edit Project"
+  },
+  {
+    "id": "PRJ-04",
+    "title": "Project Board"
+  },
+  {
+    "id": "TSK-01",
+    "title": "All Tasks"
+  },
+  {
+    "id": "TSK-02",
+    "title": "Test inquiry automation"
+  },
+  {
+    "id": "CAL-01",
+    "title": "Calendar & Deadlines"
+  },
+  {
+    "id": "FIN-01",
+    "title": "Financial Overview"
+  },
+  {
+    "id": "FIN-02",
+    "title": "Invoices"
+  },
+  {
+    "id": "FIN-03",
+    "title": "Payments"
+  },
+  {
+    "id": "FIN-04",
+    "title": "Expenses"
+  },
+  {
+    "id": "FIN-05",
+    "title": "Team Payments"
+  },
+  {
+    "id": "FIN-06",
+    "title": "Profit & Loss"
+  },
+  {
+    "id": "TEAM-01",
+    "title": "Team Directory"
+  },
+  {
+    "id": "TEAM-02",
+    "title": "Alex T."
+  },
+  {
+    "id": "TEAM-03",
+    "title": "Roles & Permissions"
+  },
+  {
+    "id": "TEAM-04",
+    "title": "Invite Team Member"
+  },
+  {
+    "id": "CMS-01",
+    "title": "Website Management"
+  },
+  {
+    "id": "CMS-02",
+    "title": "Page Management"
+  },
+  {
+    "id": "CMS-03",
+    "title": "Website Content Editor"
+  },
+  {
+    "id": "CMS-04",
+    "title": "Portfolio & Services"
+  },
+  {
+    "id": "CMS-05",
+    "title": "Testimonials & Reviews"
+  },
+  {
+    "id": "CMS-06",
+    "title": "Media Library"
+  },
+  {
+    "id": "CMS-07",
+    "title": "Website Settings"
+  },
+  {
+    "id": "AUTO-01",
+    "title": "Automation Overview"
+  },
+  {
+    "id": "AUTO-02",
+    "title": "Workflow Activity"
+  },
+  {
+    "id": "REP-01",
+    "title": "Business Reports & Analytics"
+  },
+  {
+    "id": "INT-01",
+    "title": "Integrations"
+  },
+  {
+    "id": "ACC-01",
+    "title": "My Profile"
+  },
+  {
+    "id": "SET-01",
+    "title": "General Settings"
+  },
+  {
+    "id": "SEC-01",
+    "title": "Security & Devices"
+  },
+  {
+    "id": "SEC-02",
+    "title": "Audit Logs"
+  },
+  {
+    "id": "NOT-01",
+    "title": "Notification Center"
+  },
+  {
+    "id": "HLP-01",
+    "title": "Help & Support"
+  },
+  {
+    "id": "MOB-01",
+    "title": "Good evening, Pratik!"
+  },
+  {
+    "id": "MOB-02",
+    "title": "Inquiries"
+  },
+  {
+    "id": "MOB-03",
+    "title": "Clients"
+  },
+  {
+    "id": "MOB-04",
+    "title": "Projects"
+  },
+  {
+    "id": "MOB-05",
+    "title": "Notifications"
+  }
+]

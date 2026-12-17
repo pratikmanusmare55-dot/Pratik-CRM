@@ -155,3 +155,12 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# CRM local environment
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+coverage/
+.DS_Store
