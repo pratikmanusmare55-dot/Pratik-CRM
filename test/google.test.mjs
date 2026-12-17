@@ -22,3 +22,9 @@ test('calendar sync uses stable all-day event ID and verifies existing event own
  const sent=JSON.parse(calls[1].opts.body);assert.equal(sent.start.date,'2026-12-31');assert.equal(sent.end.date,'2027-01-01');
  assert.equal(calls[3].opts.method,'PATCH');assert.match(calls[3].url,/sendUpdates=none/);
 });
+test('timed event uses configured time zone, duration and exclusive next-date rollover',async()=>{
+ const calls=[],g=new GoogleConnector(config,async(url,opts)=>{calls.push({url,opts});return url.includes('oauth2')?json({access_token:'test-token'}):json({id:'eventid'})});
+ const result=await g.syncEvent({id:'12345678-1234-4123-8123-123456789abc',payload:{name:'Timed meeting',date:'2026-12-31',time:'23:45',timezone:'Asia/Kolkata',duration:45}});
+ assert.equal(result.allDay,false);const p=JSON.parse(calls[1].opts.body);
+ assert.deepEqual(p.start,{dateTime:'2026-12-31T23:45:00',timeZone:'Asia/Kolkata'});assert.deepEqual(p.end,{dateTime:'2027-01-01T00:30:00',timeZone:'Asia/Kolkata'});
+});

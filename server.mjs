@@ -4,6 +4,7 @@ import { resolve, dirname, extname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { configFromEnv,Supabase,Store } from './lib/supabase.mjs';
 import { createAPI } from './lib/api.mjs';
+import { dayInZone } from './lib/workflows.mjs';
 import { GoogleConnector } from './lib/google.mjs';
 import { managedDesktopVerifier } from './lib/device-gateway.mjs';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), 'public');
@@ -11,7 +12,7 @@ const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=
 export function createServer({ demo=false,live=null,preview=false }={}) {
   if(demo&&live||preview&&!live)throw Error('Invalid runtime mode');
   const api=live?createAPI({...live,preview}):null;
-  return http.createServer(async(req,res)=>{
+  return http.createServer({requestTimeout:30000,headersTimeout:10000,maxHeaderSize:16384},async(req,res)=>{
     const headers={
       'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'",
       'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer',
@@ -53,11 +54,15 @@ if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url))
   const cfg=configFromEnv();
   if((demo||preview)&&cfg)throw Error('Disable CRM_ENABLE_LIVE before running demo');
   const sb=cfg?new Supabase(cfg):null;
-  let live=cfg?{auth:sb,store:new Store(sb,cfg.workspace),origin:cfg.origin,recoveryEnabled:cfg.recoveryEnabled,webhookSecret:cfg.webhookSecret,google:GoogleConnector.fromEnv(),verifyManagedDesktop:managedDesktopVerifier({publicKey:cfg.devicePublicKey,issuer:cfg.deviceIssuer,audience:cfg.origin})}:null;
+  let live=cfg?{auth:sb,store:new Store(sb,cfg.workspace),origin:cfg.origin,recoveryEnabled:cfg.recoveryEnabled,invitesEnabled:cfg.invitesEnabled,webhookSecret:cfg.webhookSecret,google:GoogleConnector.fromEnv(),verifyManagedDesktop:managedDesktopVerifier({publicKey:cfg.devicePublicKey,issuer:cfg.deviceIssuer,audience:cfg.origin})}:null;
   if(preview){
     const {PreviewStore,PreviewAuth}=await import('./lib/preview-store.mjs');
     const store=new PreviewStore(resolve(dirname(fileURLToPath(import.meta.url)),'.sandbox','preview.sqlite'));
     live={store,auth:new PreviewAuth(store),origin:'http://127.0.0.1:'+Number(process.env.PORT||4173)};
+  }
+  if(cfg&&process.env.CRM_ENABLE_SCHEDULER==='1'){
+   let running=false;const tick=async()=>{if(running)return;running=true;try{await live.store.runDue(dayInZone(new Date(),await live.store.workspaceSetting('Time zone')||'Asia/Kolkata'))}catch{console.error('Scheduled workflow run unavailable')}finally{running=false}};
+   setInterval(tick,5*60000).unref();
   }
   createServer({demo,live,preview}).listen(Number(process.env.PORT||4173),host,()=>console.log('Pratik CRM '+(demo?'fictional demo':preview?'fictional persistent preview':live?'configured live':'locked')+' on http://'+host+':'+(process.env.PORT||4173)));
 }
