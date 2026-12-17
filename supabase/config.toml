@@ -1,0 +1,17 @@
+# Staging only. Never commit credentials or production project secrets.
+project_id = "pratik-crm"
+[db.seed]
+enabled = false
+[auth]
+enable_signup = false
+enable_anonymous_sign_ins = false
+
+# Restrict private CRM sign-in to provisioned identities on this staging project.
+# Hosted settings take effect only after the integration is authorized and validated.
+[remotes.staging]
+project_id = "hbyymdggpafcjjgvfyxu"
+[remotes.staging.auth]
+enable_signup = false
+enable_anonymous_sign_ins = false
+[remotes.staging.db.seed]
+enabled = false

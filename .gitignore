@@ -166,3 +166,7 @@ coverage/
 .DS_Store
 
 .sandbox/
+
+# Supabase CLI local state and secrets
+supabase/.temp/
+supabase/.branches/

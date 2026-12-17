@@ -1,6 +1,6 @@
 # Pratik CRM
 
-Private CRM and operations workspace, following the approved 49 desktop screens and five owner mobile screens. **v0.4 development candidate**: database/API integration and functional screen workflows implemented in code. No live Supabase project or hosting has been configured. Browser visual verification, database migration integration testing, external connections and independent security review remain release gates.
+Private CRM and operations workspace, following the approved 49 desktop screens and five owner mobile screens. **v0.4 development candidate**: database/API integration and functional screen workflows implemented in code. A dedicated Free Supabase staging database is provisioned and its schema and SQL smoke checks passed. Public web hosting is not configured. Browser, real authentication, API and external-provider tests remain release gates. See [staging deployment status](docs/SUPABASE-STAGING.md).
 
 ## Preview (zero-cost local demo)
 
@@ -22,7 +22,7 @@ Open http://127.0.0.1:4173. The loopback-only persistent preview uses the dynami
 - Real record API: inquiries, atomic inquiry-to-client conversion, clients, projects, tasks, calendar, invoices, payments, expenses, team payouts, CMS drafts, portfolio, reviews, private media images and HTTPS URLs, workflows, activity, integration metadata, notifications, support and settings. Validation, workspace-scoped references, optimistic record versioning and audit events.
 - Dynamic dashboard, record forms, detail views, search, filter, pagination, export, boards, calendar, finance cash-flow summaries, role directory, profile, security devices, audit and mobile navigation. All screens are represented in the design manifest; real UI intentionally shows empty/or derived data rather than fake metrics.
 - Local database workflow triggers: configurable conditions, event and due-date rules, notification/follow-up actions, idempotent run logs, manual checks and retry. Optional scheduler is disabled by default. Signed, deduplicated website inquiry ingestion endpoint.
-- Private image and PDF attachment storage, Google Sheets snapshot exports and all-day or explicitly time-zoned Google Calendar sync have provider adapters and local/mock tests. Actual Google authorization, real cloud storage, Airtable, website publishing and SMTP are not connected. CMS content is prepared as drafts, not published. Database schema and REST/MFA provider code require live staging integration tests.
+- Private image and PDF attachment storage, Google Sheets snapshot exports and all-day or explicitly time-zoned Google Calendar sync have provider adapters and local/mock tests. Actual Google authorization, real cloud storage, Airtable, website publishing and SMTP are not connected. CMS content is prepared as drafts, not published. Schema smoke tests passed on staging; real REST/MFA provider code still requires HTTP integration tests.
 
 ## v0.4 modules and verification
 
@@ -30,15 +30,15 @@ Open http://127.0.0.1:4173. The loopback-only persistent preview uses the dynami
 - Date-filtered role dashboards and reports, task-based delivery progress, currency-isolated USD/INR cash movement, invoice balances and selectable-text operational invoice/receipt PDFs. PDFs use built-in Latin fonts and abbreviated long text; review before sending. They are not certified tax invoices or accounting reports.
 - Team email invitations (disabled until real provider configuration), inactive-by-default membership, profile preferences, single-instance session revocation, workspace currency and time-zone settings. Employee project value and client billing-address fields are withheld from API responses.
 - Website draft content editor/preview and review-ready JSON export; no public publishing, automated review verification, real email sending, or external account linking.
-- Tested in local preview against fictional data and mocked providers; see [QA and release gates](docs/QA.md). No deployment executed.
+- Tested in local preview against fictional data and mocked providers; see [QA and release gates](docs/QA.md). No public web deployment executed.
 
 ## Project structure
 - `public/screens/`: 54 approved reference screen fragments + role sidebars.
 - `public/app.js`: original safe demo; `public/live.js`: dynamic real-data UI; `public/model.js`: field schema and role routes.
 - `server.mjs`, `lib/`: HTTP, session, validation, managed device assertion, Supabase provider/data adapter.
-- `database/002_runtime_supabase.sql` through `006_member_and_settings.sql`: ordered runtime migrations. `001_foundation.sql`: earlier reference-only design.
+- `supabase/migrations/`: canonical timestamped staging migrations; `database/`: historical SQL reference only. Never execute both migration locations.
 - `scripts/bootstrap-owner.mjs`: offline initial owner enrollment SQL generator.
-- `test/`: automated route, auth, scoped permission, persistent SQLite, private image, finance, mock Google, device, webhook and production-lock tests. Supabase-specific SQL and API behavior still require real staging verification.
+- `test/`: automated route, auth, scoped permission, persistent SQLite, private image, finance, mock Google, device, webhook and production-lock tests. Staging SQL smoke checks passed; real API behavior still requires verification.
 - `docs/SECURITY.md`, `docs/DEPLOYMENT.md`: release gates and handoff.
 
 No real credentials, financial data or client data should be committed. Prefer separate runtime hosting, not GitHub Pages.
