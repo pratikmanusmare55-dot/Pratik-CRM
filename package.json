@@ -1,15 +1,16 @@
 {
   "name": "pratik-crm",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "Private CRM and workflow operations workspace",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.13"
   },
   "scripts": {
     "start": "node server.mjs",
     "demo": "node server.mjs --demo",
-    "test": "node --test"
+    "test": "node --test",
+    "preview": "node server.mjs --preview"
   }
 }

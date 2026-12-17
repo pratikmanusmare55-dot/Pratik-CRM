@@ -1,5 +1,7 @@
 import {schemas,access,routeModules,listRoutes,allowedScreen,labelOf,money} from './model.js';
 const app=document.querySelector('#app'),toast=document.querySelector('#toast'),dialog=document.querySelector('#dialog'),dc=document.querySelector('#dialog-content');
+const appMode=await fetch('/api/config').then(r=>r.json());
+const preview=appMode.preview===true;
 const manifest=await fetch('/manifest.json').then(r=>r.json());
 const pages=new Map(manifest.map(x=>[x.id,x.title]));
 const names={'DASH-01':'Overview','DASH-02':'Overview','DASH-03':'Overview','INQ-02':'Inquiry details','CLT-02':'Client details','PRJ-02':'Project details','TSK-02':'Task details','TEAM-02':'Member profile','AUTH-01':'Sign in','AUTH-02':'Forgot password','AUTH-03':'Reset password','AUTH-04':'Verify identity','AUTH-05':'Device approval'};
@@ -71,10 +73,24 @@ function recordForm(module,record=null){
  })
 }
 function createRecord(module,record=null){modal((record?'Edit ':'Create ')+schemas[module].label,recordForm(module,record))}
+function uploadImage(){
+ const form=n('form','live-form'),field=n('input','input');field.type='file';field.accept='image/png,image/jpeg,image/webp';field.required=true;field.setAttribute('aria-label','Image file');
+ const label=n('input','input');label.placeholder='Alt text (optional)';label.maxLength=500;
+ const submit=n('button','btn primary','Upload private image');submit.type='submit';
+ form.append(n('p','sub','PNG, JPEG or WebP up to 2 MB. Access is owner-only.'),field,label,submit);
+ form.addEventListener('submit',async e=>{e.preventDefault();submit.disabled=true;try{
+  const file=field.files[0];if(!file||file.size>2*1024*1024)throw Error('Choose an image under 2 MB');
+  const bytes=new Uint8Array(await file.arrayBuffer());let str='';for(let i=0;i<bytes.length;i+=8192)str+=String.fromCharCode(...bytes.subarray(i,i+8192));
+  await api('/media/upload','POST',{name:file.name,mime:file.type,alt:label.value,base64:btoa(str)});dialog.close();notify('Image uploaded');render()
+ }catch(e){notify(e.message)}finally{submit.disabled=false}});
+ modal('Upload image',form)
+}
 function recordDetails(r){
  const list=n('dl','record-details'),payload=r.payload;
  for(const [key,s] of Object.entries(schemas[r.module].fields)){const d=n('div');d.append(n('dt','',s.label),n('dd','',display(r.module,key,payload[key])));list.append(d)}
  const actions=row();
+ if(r.module==='media'&&r.payload.storageKey){const download=n('a','btn','Download private image');download.href='/api/media/'+r.id+'/download';download.download=r.payload.name;actions.append(download)}
+ if(r.module==='events'&&own()&&!preview)actions.append(btn('Sync to Google Calendar',()=>modal('Sync calendar event',append(n('div'),n('p','sub','Copy event name and date as an all-day event to the dedicated authorized calendar.'),btn('Confirm sync',async()=>{await api('/integrations/google-calendar/sync','POST',{id:r.id,confirmed:true});dialog.close();notify('Calendar event synced')},true)))));
  if(canWrite(r.module))actions.append(btn('Edit record',()=>createRecord(r.module,r),true));
  if(r.module==='inquiries'&&canWrite('inquiries')&&!['Lost','Converted'].includes(payload.status))actions.append(btn('Convert to client',()=>modal('Convert inquiry',append(n('div'),n('p','sub','Create a linked client and mark this inquiry Converted.'),btn('Confirm conversion',async()=>{await api('/records/inquiries/'+r.id+'/convert','POST',{});dialog.close();notify('Inquiry converted');go('CLT-01')},true)))));
  if(own()&&!['invoices','payments','expenses','teamPayments','runs'].includes(r.module))actions.append(btn('Archive',()=>modal('Archive record',append(n('div'),n('p','sub','This record will be hidden from active lists.'),btn('Confirm archive',async()=>{await api('/records/'+r.module+'/'+r.id,'DELETE',{version:r.version});dialog.close();go(listRoutes[r.module]);notify('Archived')},true)))));
@@ -138,6 +154,7 @@ function teamView(container,id){
 }
 async function securityView(container,id){
  if(id==='SEC-02'){const {rows:r}=await api('/audit');container.append(card('Audit logs',table(['Time','Actor','Action','Target'],r.map(v=>[new Date(v.created_at).toLocaleString(),members.find(m=>m.user_id===v.actor_id)?.display_name||v.actor_id||'System',v.action,v.target||'—'])),btn('Export CSV',()=>exportCSV('audit',['Time','Actor','Action','Target'],r.map(v=>[v.created_at,v.actor_id,v.action,v.target])))));return}
+ if(preview){container.append(card('Fictional security preview',n('p','sub','Actual MFA and trusted-device verification are not active in this offline preview.')));return}
  const {rows:r,current}=await api('/devices');container.append(grid('split',card('Account security',row(n('b','','Two-factor authentication'),status('Enabled')),n('p','sub','Only the owner can approve new browser devices. Partner and employee device attestation is required.'),btn('Generate one-time device approval code',async()=>{const v=await api('/device/code','POST',{});modal('Approve a new device',append(n('div'),n('p','sub','After MFA on the new device, enter this code. Expires in 10 minutes.'),n('code','approval-code',v.code)))},true)),card('Approved devices',table(['Device','Approved','Status','Action'],r.map(d=>[d.label,new Date(d.created_at).toLocaleString(),d.revoked_at?'Revoked':d.id===current?'Current':'Approved',d.id===current||d.revoked_at?'—':btn('Revoke',async()=>{await api('/devices/revoke','POST',{id:d.id});render()})])))))
 }
 function authView(id){
@@ -145,6 +162,11 @@ function authView(id){
  const section=append(n('section','page auth'),box,n('footer','authfooter','Private workspace · Pratik CRM'));box.append(brand);
  const heading=(h,t)=>box.append(n('h1','',h),n('p','authsub',t));
  const field=(label,type='text',required=true)=>({label,type,required});
+ if(preview){
+  heading('Explore Pratik CRM','Local fictional workspace. Do not enter real client information.');
+  for(const role of ['owner','partner','employee'])box.append(btn('Preview '+role,async()=>{state=await api('/preview/start','POST',{role});go(dashboard())},role==='owner'));
+  return section
+ }
  if(id==='AUTH-02'){heading('Forgot password?','Request secure recovery instructions.');box.append(fieldsForm({email:field('Email address','email')},{},'Send reset instructions',async v=>{await api('/recovery/request','POST',v);notify('If the account exists, recovery instructions will be sent.');go('AUTH-03')}),a('AUTH-01','Back to sign in','mini'));return section}
  if(id==='AUTH-03'){heading('Reset your password','Enter the recovery token from your email and a new password.');box.append(fieldsForm({token:field('Recovery token'),password:field('New password','password'),confirm:field('Confirm password','password')},{},'Update password',async v=>{if(v.password!==v.confirm)throw Error('Passwords do not match');await api('/recovery/reset','POST',{token:v.token,password:v.password});state={step:'login'};go('AUTH-01');notify('Password updated')}),a('AUTH-01','Back to sign in','mini'));return section}
  if(state.step==='mfa'){heading('Verify your identity','Use your authenticator app to continue.');
@@ -179,6 +201,7 @@ async function render(){
   const summary=await api('/summary');if(token!==revision)return;data=summary.data;state.member=summary.member;members=profile().role==='employee'?[]:(await api('/team')).rows;if(token!==revision)return;
   const main=n('main','main live-main');const mod=routeModules[id];const active=record&&mod?find(mod,record):null;
   const heading=id.startsWith('DASH')||id==='MOB-01'?'Welcome, '+profile().name:active?labelOf(active):title(id);
+  if(preview)main.append(n('div','demo-bar','FICTIONAL LOCAL PREVIEW · data persists locally · no live authentication or device assurance'));
   main.append(append(n('div','top'),append(n('div'),n('h1','',heading),n('p','sub','Private workspace · '+profile().role[0].toUpperCase()+profile().role.slice(1)))));
   if(id.startsWith('DASH')||id==='MOB-01')overview(main,id==='MOB-01');
   else if(id==='MOB-02'||id==='MOB-03'||id==='MOB-04'||id==='MOB-05')listScreen({'MOB-02':'inquiries','MOB-03':'clients','MOB-04':'projects','MOB-05':'notifications'}[id],main);
@@ -193,7 +216,11 @@ async function render(){
   else if(id==='REP-01'){overview(main);if(own())financeView(main)}
   else if(mod&&['INQ-03','CLT-03','PRJ-03','CMS-03'].includes(id))main.append(card('Record information',recordForm(mod,active)));
   else if(mod&&active)main.append(card('Record details',recordDetails(active)));
-  else if(mod){if(mod==='integrations')main.append(n('p','note','Integration configuration records only. External OAuth credentials and connections are not enabled yet.'));if(mod==='media')main.append(n('p','note','Save HTTPS media references. Private file upload requires storage configuration.'));listScreen(mod,main)}
+  else if(mod){if(mod==='integrations'){
+ const connections=await api('/integrations/status');const controls=card('Google Workspace',n('p','sub',connections.googleSheets?'Google credentials configured. Export only after authorization.':'Google OAuth is not connected.'),row(status(connections.googleSheets?'Connected configuration':'Configuration required'),status(connections.googleCalendar?'Calendar configured':'Configuration required')));
+ if(connections.googleSheets&&!preview)controls.append(fieldsForm({module:{label:'Snapshot source',type:'select',required:true,options:['inquiries','clients','projects','tasks','events']}},{},'Create new private snapshot',async v=>{modal('Confirm Google Sheets export',append(n('div'),n('p','sub','Creates a new spreadsheet containing selected record fields. Contact details, notes and finance figures are excluded.'),btn('Confirm export',async()=>{const result=await api('/integrations/google-sheets/export','POST',{module:v.module,confirmed:true});const link=n('a','btn','Open Google spreadsheet');link.href=result.url;link.target='_blank';link.rel='noopener noreferrer';modal('Snapshot created',link)},true)))}));
+ main.append(controls,n('p','note','Other integration credentials and connections require separate activation.'));
+ }if(mod==='media')main.append(row(n('p','note','Private images or HTTPS media references.'),own()?btn('＋ Upload image',uploadImage,true):null));listScreen(mod,main)}
   else main.append(n('p','sub','No records available.'));
   const page=await shell(id,main);if(token===revision)app.replaceChildren(page);
  }catch(e){if(token===revision){app.replaceChildren(append(n('main','loading'),n('p','error-note',e.message),btn('Try again',render),btn('Sign out',logout)))}}
