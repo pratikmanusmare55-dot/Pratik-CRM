@@ -30,3 +30,8 @@ Every record and foreign key must be scoped to the workspace. Employee/partner a
 - [ ] Hosting/TLS, backups and restore test
 - [ ] Browser layout/accessibility tests for all target viewport sizes
 - [ ] Independent security verification and owner sign-off
+
+## v0.2 runtime update
+The previous section documents the original locked demo and planned controls. The new runtime implements provider-mediated login, mandatory AAL2 checks, server-side session cookies, owner device code redemption/revocation, signed managed-device assertions, API membership and assignment policies, input validation, optimistic concurrency, signed webhook ingress and SQL audit/automation triggers. See DEPLOYMENT.md for the current setup.
+
+Important verification limitations: runtime tests use fake provider/store implementations; no real Supabase project or PostgreSQL runtime has applied the migration. Production remains disabled by default. Browser render/accessibility tests and independent security validation remain required. The service-role database key is powerful; it is restricted to the app host, no direct client grants, and the dedicated project must not be shared with unrelated services. App-level permission enforcement is required for every endpoint. Device assertions need a real attested gateway, not just a signed claim produced by an untrusted client. Rate limits and session state are single-process; for multi-instance operation migrate to shared state. No system can be guaranteed unhackable.
